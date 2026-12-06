@@ -9,7 +9,7 @@ dependencies = [
 authors = [
     { name = "Franz", email = "scaui0@gmx.net" }
 ]
-license = "MIT"
+license = "GPL-3"
 license-files = ["LICENSE"]
 readme = "README.md"
 keywords = ["Esperanto", "morphology", "linguistics", "NLP"]
