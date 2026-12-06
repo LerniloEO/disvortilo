@@ -1,4 +1,4 @@
-# Humans
+# Humans - homoj
 tomas
 tom
 maria
@@ -27,8 +27,11 @@ zamenhof
 lejla
 smith
 luiĝi
+jackson
+jim
+jozef
 
-# Cities
+# Cities - urboj
 boston
 pariz
 toki
@@ -38,5 +41,5 @@ nov-jorko
 kioto
 berlino
 
-# Platforms
+# Platforms - retejo
 tatoeba

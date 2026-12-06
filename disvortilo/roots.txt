@@ -11,7 +11,6 @@ intenc
 fil
 ĉes
 kurac
-pardon
 fest
 kaf
 polic
@@ -436,9 +435,63 @@ harmoni
 medi
 dens
 kanzon
+valiz
+kondiĉ
+tur
+obe
+dediĉ
+log
+mastr
+buter
+defend
+hero
+princ
+vigl
+juĝ
+suspekt
+urĝ
+poezi
+abel
+sandviĉ
+efik
+trafik
+ŝrank
+humor
+progres
+taks
+lip
+spez
+ministr
+pantalon
+honor
+stil
+prunt
+gaj
+ŝalt
+klient
+filozofi
+karakter
+stomak
+prokrast
+civit
+ring
+eŭr
+talent
+brust
+kancer
+klimat
+elefant
+dron
+kilogram
+bibli
+ŝofor
+soif
+pere
+privat
+spektaklo
 
 
-# Colors
+# Colors - koloroj
 nigr
 blu
 brun
@@ -447,10 +500,11 @@ griz
 viol
 ruĝ
 blank
-flav
 oranĝ
 
-# Normal roots
+farb
+
+# Normal roots - kutimaj radikoj
 
 absolut
 adres
