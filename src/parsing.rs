@@ -257,8 +257,10 @@ fn parse_correlative_match(word: &str, correlative: Word) -> Vec<Word> {
 }
 
 fn parse(word: &str, options: ParseOptions) -> Result<Vec<Word>, ErrorKind> {
+    let mut valid: Vec<Word> = Vec::new();
+
     if options.full_word_standalone && is_standalone(word) {
-        return Ok(vec![Word {
+        valid.extend(vec![Word {
             original: word.to_string(),
             parts: vec![WordPart {
                 flags: WordPartFlags::FULL_WORD,
@@ -272,7 +274,7 @@ fn parse(word: &str, options: ParseOptions) -> Result<Vec<Word>, ErrorKind> {
         let correlative = parse_correlative(word, Some(false));
 
         if let Ok(result) = correlative {
-            return Ok(result);
+            valid.extend(result)
         }
     }
 
@@ -280,7 +282,7 @@ fn parse(word: &str, options: ParseOptions) -> Result<Vec<Word>, ErrorKind> {
         let number = parse_number(word);
 
         if let Ok(result) = number {
-            return Ok(result);
+            valid.extend(result)
         }
     }
 
@@ -288,11 +290,9 @@ fn parse(word: &str, options: ParseOptions) -> Result<Vec<Word>, ErrorKind> {
         let name = parse_name(word);
 
         if let Ok(result) = name {
-            return Ok(result);
+            valid.extend(result);
         }
     }
-
-    let mut valid: Vec<Word> = Vec::new();
 
     if options.correlative {
         let correlative_matches = parse_correlative(word, Some(true));

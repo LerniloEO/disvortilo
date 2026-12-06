@@ -213,25 +213,25 @@ class Disvortilo:
             ``(segment, WordPart)`` pairs in order.
         """
 
+        valid = []
+
         if _full_word_standalone and word in self.full_words:
-            return [((word, WordPart.FULL_WORD),)]
+            valid.append(((word, WordPart.FULL_WORD),))
 
         if _correlative:
             correlative = self._parse_correlative(word)
             if correlative:
-                return correlative
+                valid.extend(correlative)
 
         if _number:
             number = self._parse_number(word)
             if number:
-                return number
+                valid.extend(number)
 
         if _name:
             name = self._parse_name(word)
             if name:
-                return name
-
-        valid = []
+                valid.extend(name)
 
         if _correlative:
             correlative_matches = self._parse_correlative(word, _allow_remaining=True)
