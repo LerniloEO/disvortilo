@@ -1,0 +1,23 @@
+[package]
+name = "disvortilo"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Disvortilo is a simple tool that breaks Esperanto words into roots and affixes."
+license = "GPL-3.0-only"
+readme = "README-rust.md"
+repository = "https://github.com/LerniloEO/disvortilo"
+keywords = ["Esperanto", "morphology", "linguistics", "NLP"]
+categories = ["text-processing"]
+include = ["/src/**", "/build.rs", "/data/**", "/LICENSE", "/README-rust.md"]
+
+[lib]
+name = "disvortilo"
+path = "src/lib.rs"
+
+[dependencies]
+bitflags = "2.13.2"
+phf = { version = "0.14.0", default-features = false }
+
+[build-dependencies]
+phf_codegen = "0.14.0"
