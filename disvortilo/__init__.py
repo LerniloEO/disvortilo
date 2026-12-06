@@ -33,7 +33,7 @@ class WordPart(enum.IntFlag):
 @cache
 def _load_word_list(resource_name: str) -> set[str]:
     result = []
-    for line in importlib.resources.files(__package__).joinpath(resource_name).read_text("utf-8").splitlines():
+    for line in importlib.resources.files("disvortilo_data").joinpath(resource_name).read_text("utf-8").splitlines():
         # Remove comments
         word, _, _ = line.partition("#")
         word = word.strip()
@@ -86,12 +86,12 @@ class Disvortilo:
     def __init__(self):
         """Initialize parser dictionaries from packaged resource files."""
 
-        self.suffixes = _load_word_list("suffixes.txt")
-        self.prefixes = _load_word_list("prefixes.txt")
-        self.roots = _load_word_list("roots.txt").union(self.suffixes, self.prefixes)
-        self.full_words = _load_word_list("full_words.txt")
-        self.names = _load_word_list("names.txt")
-        self.countries = _load_word_list("countries.txt")
+        self.suffixes = _load_word_list("suffixes.list")
+        self.prefixes = _load_word_list("prefixes.list")
+        self.roots = _load_word_list("roots.list").union(self.suffixes, self.prefixes)
+        self.full_words = _load_word_list("full_words.list")
+        self.names = _load_word_list("names.list")
+        self.countries = _load_word_list("countries.list")
 
         self.roots.update(self.countries)  # all country names are also roots.
 
