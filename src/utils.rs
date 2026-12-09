@@ -98,3 +98,5 @@ pub fn is_in(word: &str, suffix: bool, prefix: bool, root: bool, full_word: bool
 
     result
 }
+
+pub const ESPERANTO_SPLIT_WORDS: &str = r"\p{L}[\p{L}0-9\-]*'?|[0-9]+(?:-?aj?n?)?";
