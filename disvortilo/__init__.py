@@ -1,6 +1,8 @@
+from __future__ import annotations
+
 import enum
 import importlib.resources
-from collections.abc import Generator
+from collections.abc import Generator, Iterable
 from functools import cache
 
 import regex
@@ -56,23 +58,23 @@ WORD_ENDS = {
     "a", "an", "ajn", "aj",
     "o", "on", "ojn", "oj",
     "as", "os", "is", "us", "u", "i",
-    "'"
+    "'",
 }
 CORRELATIVE_WORD_STARTS = {
-    "ki", "ti", "i", "ĉi", "neni"
+    "ki", "ti", "i", "ĉi", "neni",
 }
 CORRELATIVE_WORD_ENDS = {
     "o", "on", "oj", "ojn",
     "u", "un", "uj", "ujn",
     "a", "an", "aj", "ajn",
     "e", "en",
-    "am", "el", "es", "om", "al"
+    "am", "el", "es", "om", "al",
 }
 INTERFIXES = {
-    "o", "i", "a", "e", "-"
+    "o", "i", "a", "e", "-",
 }
 PERSONAL_PRONOUNS = {
-    "mi", "vi", "ŝi", "li", "ĝi", "oni", "ri", "ni", "ili", "si"
+    "mi", "vi", "ŝi", "li", "ĝi", "oni", "ri", "ni", "ili", "si",
 }
 
 
@@ -179,19 +181,19 @@ class Disvortilo:
         return result
 
     def parse_detailed(
-            self,
-            word: str,
+        self,
+        word: str,
 
-            # Controls the valid next part
-            _suffix: bool = False,
-            _prefix: bool = True,
-            _root: bool = True,
-            _full_word_integrated: bool = True,
-            _correlative: bool = True,
-            _full_word_standalone: bool = True,
-            _number: bool = True,
-            _name: bool = True
-    ) -> list[tuple[tuple[str, WordPart], ...]]:
+        # Controls the valid next part
+        _suffix: bool = False,
+        _prefix: bool = True,
+        _root: bool = True,
+        _full_word_integrated: bool = True,
+        _correlative: bool = True,
+        _full_word_standalone: bool = True,
+        _number: bool = True,
+        _name: bool = True,
+    ) -> Generator[tuple[tuple[str, WordPart], ...]]:
         """Return all valid analyses with category labels for each segment.
 
         Args:
@@ -208,30 +210,22 @@ class Disvortilo:
             _number: Internal recursion flag for enabling number parsing.
             _name: Internal recursion flag for enabling personal-name parsing.
 
-        Returns:
-            A list of valid analyses. Each analysis is a tuple of
+        Yields:
+            A valid analysis. Each analysis is a tuple of
             ``(segment, WordPart)`` pairs in order.
         """
 
-        valid = []
-
         if _full_word_standalone and word in self.full_words:
-            valid.append(((word, WordPart.FULL_WORD),))
+            yield ((word, WordPart.FULL_WORD),)
 
         if _correlative:
-            correlative = self._parse_correlative(word)
-            if correlative:
-                valid.extend(correlative)
+            yield from self._parse_correlative(word)
 
         if _number:
-            number = self._parse_number(word)
-            if number:
-                valid.extend(number)
+            yield from self._parse_number(word)
 
         if _name:
-            name = self._parse_name(word)
-            if name:
-                valid.extend(name)
+            yield from self._parse_name(word)
 
         if _correlative:
             correlative_matches = self._parse_correlative(word, _allow_remaining=True)
@@ -241,9 +235,9 @@ class Disvortilo:
                 remaining = word[correlative_length:]
 
                 if not remaining:
-                    valid.append(correlative_parts)
+                    yield correlative_parts
                 elif remaining in WORD_ENDS:
-                    valid.append(correlative_parts + ((remaining, WordPart.POS),))
+                    yield correlative_parts + ((remaining, WordPart.POS),)
                 else:
                     remaining_parsed = self.parse_detailed(
                         remaining,
@@ -253,10 +247,10 @@ class Disvortilo:
                         _correlative=False,
                         _full_word_standalone=False,
                         _number=False,
-                        _name=False
+                        _name=False,
                     )
                     for parsed_part in remaining_parsed:
-                        valid.append(correlative_parts + parsed_part)
+                        yield correlative_parts + parsed_part
 
         for part in _growing_string(word):
             if check := self._is_in(part, _suffix, _prefix, _root, _full_word_integrated):
@@ -269,17 +263,17 @@ class Disvortilo:
                         _correlative=False,
                         _full_word_standalone=False,
                         _number=False,
-                        _name=False
+                        _name=False,
                     )
                     for parsed_part in remaining_parsed:
-                        valid.append(((part, check), (remaining[0], WordPart.POS)) + parsed_part)
+                        yield ((part, check), (remaining[0], WordPart.POS)) + parsed_part
 
                 if (check & ~WordPart.PREFIX
                         and (remaining in WORD_ENDS or ((part in self.countries and remaining == "io")
                                                         or (part in PERSONAL_PRONOUNS and remaining == "n")))
                 ):
                     # Allow if the prefix can be used as a root too. Disallow an end after a prefix
-                    valid.append(((part, check & ~WordPart.PREFIX), (remaining, WordPart.POS)))
+                    yield (part, check & ~WordPart.PREFIX), (remaining, WordPart.POS)
                 else:  # try recursion
                     remaining_parsed = self.parse_detailed(
                         remaining,
@@ -288,32 +282,32 @@ class Disvortilo:
                         # Allow words like malantaŭ and dudek
                         _full_word_standalone=bool(check & (WordPart.PREFIX | WordPart.FULL_WORD)),
                         _number=False,
-                        _name=False
+                        _name=False,
                     )
                     for parsed_part in remaining_parsed:
-                        valid.append(((part, check),) + parsed_part)
-
-        return valid
+                        yield ((part, check),) + parsed_part
 
 
-def rank(options: list[tuple[tuple[str, WordPart], ...]], n: int | None = None) -> list[
-    tuple[tuple[str, WordPart], ...]]:
+def rank(options: Iterable[tuple[tuple[str, WordPart], ...]], n: int | None = None) -> list[
+    tuple[tuple[str, WordPart], ...]
+]:
     """
     Sorts options based on a heuristic of the most likely option.
 
     Note, that this will only work with the returned values from parse_detailed.
     """
+    options = list(options)
 
     def key(option):
         lengths = tuple(len(x[0]) for x in option)
         max_length = max(lengths)
         return (
             bool(
-                not (option[-1][1] == WordPart.POS or len(option) == 1 and option[0][1] == WordPart.NAME)
+                not (option[-1][1] == WordPart.POS or len(option) == 1 and option[0][1] == WordPart.NAME),
             ) if option else False,  # Prefer last part POS or the whole part name
             len(option),  # Prefer fewer parts
             min(lengths) - max_length,  # Prefer bigger length difference between parts
-            lengths.index(max_length)  # Prefer earlier longest parts
+            lengths.index(max_length),  # Prefer earlier longest parts
         )
 
     if len(options) == 0 or len(options) == 1:
