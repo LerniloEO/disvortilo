@@ -366,15 +366,38 @@ fn parse(word: &str, options: ParseOptions) -> Result<Vec<Word>, ErrorKind> {
         }
 
         if !check.difference(WordPartFlags::PREFIX).is_empty()
-            && (is_word_end(&remaining)
-                || ((is_country(part) && remaining == "io")
-                    || (is_personal_pronoun(part) && remaining == "n")))
+            && (is_word_end(&remaining) || (is_personal_pronoun(part) && remaining == "n"))
         {
             new_valid.push(parse_allow_remaining_pos(
                 word,
                 check.difference(WordPartFlags::PREFIX),
                 remaining.len(),
             ));
+        } else if !check.difference(WordPartFlags::PREFIX).is_empty()
+            && is_country(part)
+            && remaining.strip_prefix('i').is_some_and(is_word_end)
+        {
+            let country_len = part.chars().count();
+            new_valid.push(Word {
+                original: word.to_string(),
+                parts: vec![
+                    WordPart {
+                        flags: check.difference(WordPartFlags::PREFIX),
+                        start: 0,
+                        end: country_len - 1,
+                    },
+                    WordPart {
+                        flags: WordPartFlags::SUFFIX,
+                        start: country_len,
+                        end: country_len,
+                    },
+                    WordPart {
+                        flags: WordPartFlags::POS,
+                        start: country_len + 1,
+                        end: word.chars().count() - 1,
+                    },
+                ],
+            });
         } else {
             // try recursion
             let remaining_parsed = parse(

@@ -268,12 +268,24 @@ class Disvortilo:
                     for parsed_part in remaining_parsed:
                         yield ((part, check), (remaining[0], WordPart.POS)) + parsed_part
 
-                if (check & ~WordPart.PREFIX
-                        and (remaining in WORD_ENDS or ((part in self.countries and remaining == "io")
-                                                        or (part in PERSONAL_PRONOUNS and remaining == "n")))
+                if check & ~WordPart.PREFIX and (
+                        remaining in WORD_ENDS or part in PERSONAL_PRONOUNS and remaining == "n"
                 ):
                     # Allow if the prefix can be used as a root too. Disallow an end after a prefix
                     yield (part, check & ~WordPart.PREFIX), (remaining, WordPart.POS)
+
+                elif (check & ~WordPart.PREFIX
+                        and len(remaining) >= 1
+                        and part in self.countries
+                        and remaining[0] == "i"
+                        and remaining[1:] in WORD_ENDS
+                ):
+                    yield (
+                        (part, check & ~WordPart.PREFIX),
+                        (remaining[0], WordPart.SUFFIX),
+                        (remaining[1:], WordPart.POS),
+                    )
+
                 else:  # try recursion
                     remaining_parsed = self.parse_detailed(
                         remaining,
